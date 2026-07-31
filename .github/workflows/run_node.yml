@@ -1,0 +1,29 @@
+name: Sovereign Node
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve &
+          sleep 5
+          ollama pull phi3:mini
+      - name: Run Node
+        env:
+          REPO: MMRINDIA/sovereign-node
+          GITHUB_TOKEN: ${{ secrets.SOVEREIGN_TOKEN }}
+          MODEL: phi3:mini
+        run: timeout 3000 python sovereign_node.py || true
