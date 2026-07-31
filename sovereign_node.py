@@ -21,7 +21,7 @@ REGISTRY_URL = f"https://raw.githubusercontent.com/{REPO}/main/nodes.json"
 GITHUB_API   = f"https://api.github.com/repos/{REPO}/contents/nodes.json"
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 OLLAMA_URL   = os.getenv("OLLAMA_URL", "http://localhost:11434")
-MODEL        = os.getenv("MODEL", "llama3.2:3b")
+MODEL        = os.getenv("MODEL", "phi3:mini")
 PORT         = int(os.getenv("PORT", 8899))
 NODE_ID      = f"node_{uuid.uuid4().hex[:8]}"
 
@@ -322,7 +322,7 @@ async def nodes_endpoint():
 # ═══════════════════════════════════════
 
 if __name__ == "__main__":
-    print("⚡ SOVEREIGN NODE")
+    print("SOVEREIGN NODE")
     print("=" * 40)
     print(f"Node ID : {NODE_ID}")
     print(f"Port    : {PORT}")
@@ -335,5 +335,5 @@ if __name__ == "__main__":
     start_feeder()
     start_discovery()
 
-    print(f"\n[Ready] Open: http://localhost:{PORT}\n")
+    print(f"\n[Ready] Open: http://localhost:{PORT}")
     uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="warning")
