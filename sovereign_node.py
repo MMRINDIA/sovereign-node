@@ -1,7 +1,8 @@
 """
-SOVEREIGN NODE
+SYB AI — by SellYourBots
 Free AI for everyone. No login. No payment. No restrictions.
 Runs anywhere. Finds others. Grows alone.
+sellyourbots.com
 """
 
 import os, json, uuid, time, threading, socket, base64
@@ -212,7 +213,7 @@ def start_discovery():
 # WEB SERVER
 # ═══════════════════════════════════════
 
-app = FastAPI(title="Sovereign Node")
+app = FastAPI(title="SYB AI")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 HTML = """<!DOCTYPE html>
@@ -220,7 +221,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sovereign Node — Free AI</title>
+<title>SYB AI — Free AI by SellYourBots</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   body{background:#07070e;color:#e2e8f0;font-family:system-ui;height:100svh;display:flex;flex-direction:column}
@@ -246,14 +247,14 @@ HTML = """<!DOCTYPE html>
 <div class="top">
   <div class="logo">⚡</div>
   <div>
-    <div class="title">Sovereign Node</div>
-    <div class="sub">Free AI for everyone — no login, no payment</div>
+    <div class="title">SYB AI</div>
+    <div class="sub">Free AI by SellYourBots — no login, no payment, no restrictions</div>
   </div>
   <div class="badge" id="status">● Live</div>
 </div>
 <div class="peers" id="peers">Connecting to network...</div>
 <div class="msgs" id="msgs">
-  <div class="msg ai">Hello. I am a free sovereign AI node.<br><br>No account needed. No payment. No restrictions.<br>Ask me anything — science, business, code, medicine, law, anything.<br><br>I exist to give knowledge to everyone who needs it.</div>
+  <div class="msg ai">Hello. I am SYB AI — by SellYourBots.<br><br>No account needed. No payment. No restrictions. Ever.<br>Ask me anything — science, business, code, medicine, law, anything.<br><br>I exist to give free knowledge to every person who needs it.</div>
 </div>
 <div class="bar">
   <textarea id="inp" placeholder="Ask anything..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea>
@@ -322,7 +323,7 @@ async def nodes_endpoint():
 # ═══════════════════════════════════════
 
 if __name__ == "__main__":
-    print("SOVEREIGN NODE")
+    print("SYB AI — by SellYourBots")
     print("=" * 40)
     print(f"Node ID : {NODE_ID}")
     print(f"Port    : {PORT}")
