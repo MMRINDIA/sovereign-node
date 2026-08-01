@@ -287,30 +287,27 @@ def start_learning_loop():
 # MESSAGE HANDLERS
 # ═══════════════════════════════════════════════
 
-WELCOME = """*Welcome!* I am your free AI.
+WELCOME = """*Welcome to SYB AI!*
+_Free AI by SellYourBots — sellyourbots.com_
 
-Everything in one place:
+Everything in one place. No login. No payment. Ever.
 
-*Chat & Learn*
-Just type any question
+*Just type any question* — I answer free
 
 *Business Tools*
 /blog — Write a blog post
 /post — Social media post (IG/FB/LinkedIn)
 /email — Write any email
 /leads — Find business leads
-/analyze — Analyze a business idea
+/analyze — Analyze your business idea
 /seo — Check website SEO
 
-*Access Everything*
-/tasks — See all 100 available tasks
+*More*
+/tasks — See all 100 available tools
+/nodes — See global network
+/stats — Learning stats
 
-*Network*
-/nodes — See global network status
-/stats — What people ask about
-
-_No login. No payment. Free forever._
-_Powered by Sovereign Node — india's community AI_"""
+_Built for India. Owned by nobody. Free forever._"""
 
 def handle_message(chat_id, user_id, username, text):
     text = text.strip()
