@@ -1,0 +1,22 @@
+# Secrets — NEVER commit these
+.env
+*.env
+
+# Database — contains user conversations
+master_memory.db
+
+# Training data — too large for GitHub
+syb_training_data.jsonl
+syb_ai_model/
+
+# Logs
+bot_log.txt
+bot_error.txt
+bot_test.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Session files
+website + Memory.txt
