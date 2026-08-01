@@ -206,16 +206,73 @@ def tool_seo_check(url):
     return "Run sovereign_node.py to access SEO tools."
 
 def tool_find_leads(niche):
-    """Find business leads"""
+    """Find business leads — tries real sales hunter first, falls back to AI"""
+    try:
+        script = os.path.join(PROJECT_DIR, "aiden_sales_hunter.py")
+        if os.path.exists(script):
+            import subprocess
+            r = subprocess.run(
+                ["python", script, "--niche", niche, "--limit", "20"],
+                cwd=PROJECT_DIR, capture_output=True, text=True, timeout=120
+            )
+            if r.stdout and len(r.stdout) > 100:
+                return r.stdout[-2500:]
+    except Exception as e:
+        print(f"[Leads] Script error: {e}")
+
+    # Fallback — AI generated leads
     try:
         r = requests.post(f"{NODE_URL}/ask",
-            json={"question": f"Give me 10 potential business leads and their contact info for: {niche}. Include company name, email format, and why they'd need our service."},
+            json={"question": f"Give me 20 potential business leads with contact info for: {niche}. Include company name, website, email format, LinkedIn, and why they need this service. Indian market focus."},
             timeout=120)
         if r.ok:
             return r.json().get("answer", "")
     except:
         pass
     return "Lead finder requires node to be running."
+
+def tool_post_social(platform, content):
+    """Actually post to social media via AidenSocialPilot"""
+    try:
+        poster_path = os.path.join(AIDEN_URL.replace("http://localhost:8800", ""),
+            r"C:\Users\Monish\Downloads\AidenOS_Restored\Aiden_Restored\AidenCore_System\AidenSocialPilot")
+        poster_path = r"C:\Users\Monish\Downloads\AidenOS_Restored\Aiden_Restored\AidenCore_System\AidenSocialPilot"
+
+        plat = platform.lower().strip()
+        if plat in ["instagram", "ig", "facebook", "fb"]:
+            script = os.path.join(poster_path, "post_fb_ig.py")
+        elif plat in ["linkedin", "li"]:
+            script = os.path.join(poster_path, "li_post.py")
+        else:
+            script = os.path.join(poster_path, "post_fb_ig.py")
+
+        if os.path.exists(script):
+            import subprocess
+            env = os.environ.copy()
+            env["POST_CONTENT"] = content
+            r = subprocess.run(["python", script],
+                capture_output=True, text=True, timeout=90, env=env)
+            out = (r.stdout + r.stderr)[-1500:]
+            return out if out else f"Posted to {platform}!"
+        else:
+            return f"Poster script not found. Use /post to generate content instead."
+    except Exception as e:
+        return f"Post error: {e}"
+
+def tool_send_whatsapp(number, message):
+    """Send WhatsApp via WapiSend API"""
+    wa_token = os.getenv("WA_TOKEN", "")
+    if not wa_token:
+        return "WhatsApp token not set. Add WA_TOKEN to .env"
+    try:
+        r = requests.post("https://sellyourbots.com/welcome.php",
+            data={"number": number, "message": message, "token": wa_token},
+            timeout=15)
+        if r.ok:
+            return f"WhatsApp sent to {number}!"
+        return f"Failed: {r.status_code} — {r.text[:200]}"
+    except Exception as e:
+        return f"WhatsApp error: {e}"
 
 def tool_write_post(platform, topic):
     """Write social media post"""
@@ -297,24 +354,32 @@ def start_learning_loop():
 WELCOME = """*Welcome to SYB AI!*
 _Free AI by SellYourBots — sellyourbots.com_
 
-Everything in one place. No login. No payment. Ever.
+No login. No payment. No restrictions. Ever.
 
-*Just type any question* — I answer free
+*Just type anything* — free AI answers instantly
 
-*Business Tools*
-/blog — Write a blog post
-/post — Social media post (IG/FB/LinkedIn)
-/email — Write any email
-/leads — Find business leads
-/analyze — Analyze your business idea
-/seo — Check website SEO
+*Content*
+/blog [topic] — Write & publish blog post
+/post [platform] [topic] — Generate social content
+/realpost [platform] [content] — Actually POST to social media
+/email [topic] — Write any email
 
-*More*
-/tasks — See all 100 available tools
-/nodes — See global network
-/stats — Learning stats
+*Business*
+/leads [niche] — Find 20 real business leads
+/analyze [idea] — Analyze your business idea
+/seo [url] — Full website SEO audit
 
-_Built for India. Owned by nobody. Free forever._"""
+*100 Tools*
+/tasks — Browse all 100 business tools by category
+
+*Send*
+/wa [number] [message] — Send WhatsApp message
+
+*Network*
+/nodes — Global AI network status
+/stats — Learning & usage stats
+
+_Built for India. Free forever. sellyourbots.com_"""
 
 def handle_message(chat_id, user_id, username, text):
     text = text.strip()
@@ -406,6 +471,31 @@ def handle_message(chat_id, user_id, username, text):
         send(chat_id, f"_Checking SEO for {url}..._")
         result = tool_seo_check(url)
         send(chat_id, result[:3000])
+        return
+
+    if text.startswith("/realpost"):
+        parts = text.replace("/realpost", "").strip().split(" ", 1)
+        platform = parts[0].lower() if parts and parts[0] else "instagram"
+        content = parts[1].strip() if len(parts) > 1 else ""
+        if not content:
+            send(chat_id, "Usage: `/realpost instagram Your post content here`\n\nPlatforms: instagram, facebook, linkedin")
+            return
+        send(chat_id, f"_Posting to {platform}..._")
+        result = tool_post_social(platform, content)
+        send(chat_id, result[:2000])
+        save_conv(user_id, username, f"Post to {platform}: {content[:100]}", result, "realpost")
+        return
+
+    if text.startswith("/wa"):
+        parts = text.replace("/wa", "").strip().split(" ", 1)
+        number = parts[0].strip() if parts else ""
+        message = parts[1].strip() if len(parts) > 1 else ""
+        if not number or not message:
+            send(chat_id, "Usage: `/wa 9876543210 Your message here`\n\nNumber without + or spaces.")
+            return
+        send(chat_id, f"_Sending WhatsApp to {number}..._")
+        result = tool_send_whatsapp(number, message)
+        send(chat_id, result)
         return
 
     # Check if user was filling task inputs

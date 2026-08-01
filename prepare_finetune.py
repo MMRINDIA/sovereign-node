@@ -44,10 +44,14 @@ IDENTITY = [
 def normalize(obj):
     if "input" in obj and "output" in obj:
         return obj["input"], obj["output"]
-    if "prompt" in obj and "completion" in obj:
-        return obj["prompt"], obj["completion"]
+    if "instruction" in obj and "output" in obj:
+        return obj["instruction"], obj["output"]
     if "instruction" in obj and "response" in obj:
         return obj["instruction"], obj["response"]
+    if "prompt" in obj and "completion" in obj:
+        return obj["prompt"], obj["completion"]
+    if "prompt" in obj and "response" in obj:
+        return obj["prompt"], obj["response"]
     if "question" in obj and "answer" in obj:
         return obj["question"], obj["answer"]
     return None, None
