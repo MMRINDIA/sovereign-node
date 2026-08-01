@@ -10,6 +10,22 @@ from datetime import datetime
 from pathlib import Path
 from task_menu import get_categories_menu, get_tasks_menu, get_task_detail, run_task, TASKS
 
+# ── SINGLE INSTANCE LOCK ──────────────────────
+import socket
+_LOCK_SOCK = None
+
+def ensure_single_instance():
+    global _LOCK_SOCK
+    _LOCK_SOCK = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    _LOCK_SOCK.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
+    try:
+        _LOCK_SOCK.bind(('127.0.0.1', 47823))  # lock port
+        _LOCK_SOCK.listen(1)
+        print("[Bot] Single instance confirmed")
+    except OSError:
+        print("[Bot] Another instance already running. Exiting.")
+        sys.exit(0)
+
 # Fix Windows encoding
 sys.stdout.reconfigure(encoding='utf-8', errors='replace') if hasattr(sys.stdout, 'reconfigure') else None
 os.environ['PYTHONIOENCODING'] = 'utf-8'
@@ -227,21 +243,7 @@ Give:
     answer, _, _ = tool_chat(prompt)
     return answer
 
-def tool_aiden_tasks():
-    """List available Aiden Interface tasks"""
-    try:
-        r = requests.get(f"{AIDEN_URL}/api/tasks", timeout=5)
-        if r.ok:
-            tasks = r.json().get("categories", [])
-            result = "*Available Tasks:*\n\n"
-            for cat in tasks[:5]:
-                result += f"*{cat['name']}*\n"
-                for t in cat.get('tasks', [])[:3]:
-                    result += f"  • {t['name']}\n"
-            return result
-    except:
-        pass
-    return "Aiden Interface (8800) offline. Start it first."
+# tool_aiden_tasks removed — use /tasks command with category buttons
 
 # ═══════════════════════════════════════════════
 # TELEGRAM STORAGE — upload training data
@@ -516,6 +518,8 @@ def handle_callback(cb):
 def run():
     global last_update_id
 
+    ensure_single_instance()
+
     if not BOT_TOKEN:
         print("[Bot] Set TELEGRAM_TOKEN environment variable")
         print("[Bot] Get token from @BotFather on Telegram")
@@ -541,7 +545,14 @@ def run():
     # Start learning loop
     start_learning_loop()
 
-    print("\n[Bot] Listening for messages...\n")
+    # Skip ALL old pending messages on startup
+    print("[Bot] Clearing old message queue...")
+    old = get_updates(offset=0)
+    if old:
+        last_update_id = old[-1]["update_id"]
+        print(f"[Bot] Skipped {len(old)} old messages")
+
+    print("[Bot] Listening for NEW messages only...\n")
 
     while True:
         try:

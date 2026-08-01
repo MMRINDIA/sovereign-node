@@ -16,8 +16,8 @@ AIDEN_URL = os.getenv("AIDEN_URL", "http://localhost:8800")
 
 TASKS = {
     "content": {
-        "icon": "Writing",
-        "name": "Content Creation",
+        "icon": "",
+        "name": "Content",
         "tasks": [
             ("30-Day Content Calendar", "Generate 30-day posting plan for Instagram, Facebook, LinkedIn", ["brand_name", "niche"]),
             ("Instagram Caption Pack", "10 unique captions with hashtags — Hinglish, engaging", ["product_name", "target_audience"]),
@@ -30,8 +30,8 @@ TASKS = {
         ]
     },
     "seo": {
-        "icon": "SEO",
-        "name": "SEO & Visibility",
+        "icon": "",
+        "name": "SEO",
         "tasks": [
             ("Website SEO Audit", "Full SEO health check for your website", ["website_url"]),
             ("Keyword Research", "Top 20 keywords for your niche", ["niche", "location"]),
@@ -42,7 +42,7 @@ TASKS = {
         ]
     },
     "sales": {
-        "icon": "Sales",
+        "icon": "",
         "name": "Sales & Leads",
         "tasks": [
             ("Find Leads", "50 potential customers for your business", ["niche", "location"]),
@@ -54,7 +54,7 @@ TASKS = {
         ]
     },
     "social": {
-        "icon": "Social",
+        "icon": "",
         "name": "Social Media",
         "tasks": [
             ("Instagram Bio", "Optimized Instagram bio with CTA", ["brand_name", "niche"]),
@@ -66,8 +66,8 @@ TASKS = {
         ]
     },
     "email": {
-        "icon": "Email",
-        "name": "Email Marketing",
+        "icon": "",
+        "name": "Email",
         "tasks": [
             ("Welcome Email", "New subscriber welcome email", ["brand_name", "offer"]),
             ("Abandoned Cart Email", "Recover abandoned cart customers", ["product_name", "discount"]),
@@ -78,8 +78,8 @@ TASKS = {
         ]
     },
     "whatsapp": {
-        "icon": "WhatsApp",
-        "name": "WhatsApp Marketing",
+        "icon": "",
+        "name": "WhatsApp",
         "tasks": [
             ("Broadcast Campaign", "Festival/offer broadcast message", ["offer", "brand_name"]),
             ("Product Catalog Message", "WhatsApp catalog intro message", ["brand_name", "top_products"]),
@@ -89,8 +89,8 @@ TASKS = {
         ]
     },
     "ads": {
-        "icon": "Ads",
-        "name": "Paid Advertising",
+        "icon": "",
+        "name": "Paid Ads",
         "tasks": [
             ("Meta Ad Copy (3 versions)", "3 variations of Facebook/Instagram ad", ["product_name", "budget"]),
             ("Google Ad Headlines", "15 Google ad headlines", ["product_name", "keywords"]),
@@ -100,8 +100,8 @@ TASKS = {
         ]
     },
     "analysis": {
-        "icon": "Analysis",
-        "name": "Business Analysis",
+        "icon": "",
+        "name": "Analysis",
         "tasks": [
             ("Competitor Analysis", "Analyze 3 competitors in your space", ["your_niche", "location"]),
             ("SWOT Analysis", "Strengths, Weaknesses, Opportunities, Threats", ["business_name", "niche"]),
@@ -112,8 +112,8 @@ TASKS = {
         ]
     },
     "website": {
-        "icon": "Website",
-        "name": "Website Builder",
+        "icon": "",
+        "name": "Website",
         "tasks": [
             ("Restaurant Website", "Complete website for restaurant/dhaba", ["business_name", "location"]),
             ("Fashion Boutique Site", "Website for clothing/fashion store", ["brand_name", "style"]),
@@ -124,8 +124,8 @@ TASKS = {
         ]
     },
     "reputation": {
-        "icon": "Stars",
-        "name": "Reviews & Reputation",
+        "icon": "",
+        "name": "Reviews",
         "tasks": [
             ("Review Response Templates", "Reply to positive and negative reviews", ["brand_name"]),
             ("Google Review Request", "Message to ask for Google review", ["brand_name", "customer_name"]),
@@ -140,12 +140,13 @@ TASKS = {
 # ═══════════════════════════════════════
 
 def get_categories_menu():
-    """Main menu — all categories as inline buttons"""
+    """Main menu — all categories as inline buttons, 2 per row"""
     buttons = []
     row = []
     for i, (cat_id, cat) in enumerate(TASKS.items()):
+        count = len(cat["tasks"])
         row.append({
-            "text": f"{cat['icon']} {cat['name']}",
+            "text": f"{cat['icon']} {cat['name']} ({count})",
             "callback_data": f"cat:{cat_id}"
         })
         if len(row) == 2:
@@ -153,10 +154,7 @@ def get_categories_menu():
             row = []
     if row:
         buttons.append(row)
-
-    return {
-        "inline_keyboard": buttons
-    }
+    return {"inline_keyboard": buttons}
 
 def get_tasks_menu(category_id):
     """Task list for a category"""

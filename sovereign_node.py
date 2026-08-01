@@ -14,6 +14,16 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
+import socket as _sock
+
+def _free_port(port):
+    with _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM) as s:
+        s.setsockopt(_sock.SOL_SOCKET, _sock.SO_REUSEADDR, 1)
+        try:
+            s.bind(('0.0.0.0', port))
+        except:
+            pass
+
 # ═══════════════════════════════════════
 # CONFIG — change REPO to your GitHub
 # ═══════════════════════════════════════
@@ -337,4 +347,5 @@ if __name__ == "__main__":
     start_discovery()
 
     print(f"\n[Ready] Open: http://localhost:{PORT}")
-    uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="warning")
+    uvicorn.run(app, host="0.0.0.0", port=PORT, log_level="warning",
+            timeout_graceful_shutdown=1)

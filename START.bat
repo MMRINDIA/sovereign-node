@@ -1,30 +1,29 @@
 @echo off
-echo ============================================
-echo   SOVEREIGN AI — STARTING EVERYTHING
-echo ============================================
-echo.
+title SYB AI
 
-set TELEGRAM_TOKEN=YOUR_BOT_TOKEN_HERE
-set STORAGE_CHANNEL=YOUR_CHANNEL_ID_HERE
-set REPO=MMRINDIA/sovereign-node
+echo Stopping old instances...
+wmic process where "name='python.exe' and CommandLine like '%%sovereign_node.py%%'" call terminate >nul 2>&1
+wmic process where "name='python.exe' and CommandLine like '%%master_bot.py%%'" call terminate >nul 2>&1
+timeout /t 3 /nobreak >nul
+
+cd /d "C:\Users\Monish\Downloads\sovereign-node"
+
+set TELEGRAM_TOKEN=YOUR_TELEGRAM_TOKEN_HERE
+set STORAGE_CHANNEL=YOUR_STORAGE_CHANNEL_HERE
 set NODE_URL=http://localhost:8899
-set AIDEN_URL=http://localhost:8800
+set PYTHONIOENCODING=utf-8
 
-echo [1/3] Starting AI Node (port 8899)...
-start "Sovereign Node" python sovereign_node.py
+echo Starting SYB AI Node...
+start "SYB Node" python -u sovereign_node.py
+timeout /t 8 /nobreak >nul
 
-timeout /t 5 /nobreak >nul
-
-echo [2/3] Starting Telegram Bot...
-start "Master Bot" python master_bot.py
-
-echo [3/3] Building Knowledge Base (first time only)...
-start "Knowledge Setup" python telegram_storage.py
+echo Starting Telegram Bot...
+start "SYB Bot" python -u master_bot.py
 
 echo.
-echo ============================================
-echo   ALL SYSTEMS RUNNING
-echo   AI Node:  http://localhost:8899
-echo   Telegram: Check your bot
-echo ============================================
+echo SYB AI is running!
+echo Node: http://localhost:8899
+echo Bot: @Sybaiindiabot
+echo.
+echo Do NOT close this window.
 pause
