@@ -5,9 +5,14 @@ AI chat + Blog + Social + Leads + SEO + Website Builder
 Learns from every conversation. Gets smarter every day.
 """
 
-import os, time, json, sqlite3, threading, requests, hashlib
+import os, sys, time, json, sqlite3, threading, requests, hashlib
 from datetime import datetime
 from pathlib import Path
+from task_menu import get_categories_menu, get_tasks_menu, get_task_detail, run_task, TASKS
+
+# Fix Windows encoding
+sys.stdout.reconfigure(encoding='utf-8', errors='replace') if hasattr(sys.stdout, 'reconfigure') else None
+os.environ['PYTHONIOENCODING'] = 'utf-8'
 
 # ═══════════════════════════════════════════════
 # CONFIG
@@ -319,7 +324,11 @@ def handle_message(chat_id, user_id, username, text):
         return
 
     if text == "/tasks":
-        send(chat_id, tool_aiden_tasks())
+        total = sum(len(cat["tasks"]) for cat in TASKS.values())
+        send(chat_id,
+            f"*SYB AI — {total} Tools*\n\nChoose a category:",
+            markup=get_categories_menu()
+        )
         return
 
     if text == "/nodes":
@@ -397,6 +406,17 @@ def handle_message(chat_id, user_id, username, text):
         send(chat_id, result[:3000])
         return
 
+    # Check if user was filling task inputs
+    if user_id in user_states and user_states[user_id].get("action") == "awaiting_input":
+        state = user_states[user_id]
+        typing(chat_id)
+        send(chat_id, f"_Running: {state['name']}..._")
+        result = run_task(state["cat"], state["idx"], user_inputs=text)
+        cid = save_conv(user_id, username, f"{state['name']}: {text}", result, "task")
+        send(chat_id, result[:3500], markup=feedback_buttons(cid))
+        user_states.pop(user_id, None)
+        return
+
     # Default — free AI chat
     answer, followup, node_conv_id = tool_chat(text)
     cid = save_conv(user_id, username, text, answer, "chat")
@@ -431,7 +451,46 @@ def handle_callback(cb):
     data = cb.get("data", "")
     answer_cb(cb["id"])
 
-    if data.startswith("fb:"):
+    # ── Category selected ──
+    if data.startswith("cat:"):
+        cat_id = data[4:]
+        text, markup = get_tasks_menu(cat_id)
+        if text:
+            send(chat_id, text, markup=markup)
+
+    # ── Task selected ──
+    elif data.startswith("task:"):
+        parts = data.split(":")
+        cat_id = parts[1]
+        task_idx = int(parts[2])
+        name, text, markup = get_task_detail(cat_id, task_idx)
+        if text:
+            # Save pending task for this user
+            user_states[user_id] = {"action": "awaiting_input", "cat": cat_id, "idx": task_idx, "name": name}
+            send(chat_id, text, markup=markup)
+
+    # ── Run task directly ──
+    elif data.startswith("run:"):
+        parts = data.split(":")
+        cat_id = parts[1]
+        task_idx = int(parts[2])
+        typing(chat_id)
+        send(chat_id, "_Running task..._")
+        result = run_task(cat_id, task_idx)
+        cid = save_conv(user_id, username, f"Task run: {cat_id}/{task_idx}", result, "task")
+        send(chat_id, result[:3500], markup=feedback_buttons(cid))
+        user_states.pop(user_id, None)
+
+    # ── Back to categories ──
+    elif data == "back:categories":
+        total = sum(len(cat["tasks"]) for cat in TASKS.values())
+        send(chat_id,
+            f"*SYB AI — {total} Tools*\n\nChoose a category:",
+            markup=get_categories_menu()
+        )
+
+    # ── Feedback ──
+    elif data.startswith("fb:"):
         parts = data.split(":")
         helpful = parts[1] == "yes"
         cid = parts[2] if len(parts) > 2 else ""
@@ -441,6 +500,7 @@ def handle_callback(cb):
         else:
             send(chat_id, "Thanks. Try rephrasing your question.")
 
+    # ── Follow-up question ──
     elif data.startswith("fq:"):
         question = data[3:]
         threading.Thread(
