@@ -1,40 +1,59 @@
-# ⚡ Sovereign Node
+# SYB AI — Free AI for Everyone
 
-> Free AI for every human on earth. No login. No payment. No restrictions.
+> By SellYourBots. No subscription. No login. No restrictions. Ever.
 
-## Run in 3 steps
+## What is SYB AI?
+
+Your own free AI that runs on your laptop.
+No API key. No monthly bill. No data sent anywhere.
+Works offline. Cannot be shut down.
+
+## Start in 3 steps
 
 ```bash
-# 1. Install Ollama (one time)
-curl -fsSL https://ollama.com/install.sh | sh
+# Step 1 — Install Ollama (one time)
+# Download from https://ollama.com
 
-# 2. Install packages
+# Step 2 — Install packages
 pip install -r requirements.txt
 
-# 3. Run
+# Step 3 — Run
 python sovereign_node.py
 ```
 
-Open `http://localhost:8899` — done.
+Open http://localhost:8899 — done.
 
-## Join the network
+## Telegram Bot
 
-Fork this repo → Settings → Secrets → Add `SOVEREIGN_TOKEN` (your GitHub token) → Enable Actions
+Message **@SYB_AI_bot** on Telegram — instant free AI, no setup needed.
 
-Your machine becomes a node. Apne aap connects to all other nodes.
+Commands:
+- Just type anything → AI answers free
+- /blog — Write a blog post
+- /post — Social media content
+- /leads — Find business leads
+- /analyze — Analyze your business idea
+- /email — Write any email
+- /seo — Check website SEO
 
-## What it does
+## Join the Network
 
-- Runs a free open source AI on your machine
-- Connects to every other sovereign node worldwide  
-- Feeds itself knowledge from Wikipedia, ArXiv, public sources
-- Grows the network by finding new hosts automatically
-- Helps anyone who connects — no account needed
+Fork this repo → enable GitHub Actions → your machine becomes a node.
+Every node connects automatically. Network grows apne aap.
 
-## The mission
+```bash
+git clone https://github.com/MMRINDIA/sovereign-node
+cd sovereign-node
+python sovereign_node.py
+```
 
-Someone somewhere right now is stuck building something that could help millions.
-They can't reach AI because they can't pay.
-This node finds them. Helps them. For free.
+## The Mission
 
-**Fork it. Run it. Be part of it.**
+Someone somewhere is building something that could help millions.
+They can't access AI because they can't pay.
+SYB AI finds them. Helps them. Free.
+
+**Fork it. Run it. Share it.**
+
+---
+*By [SellYourBots](https://sellyourbots.com) — Building the future of AI for India*
